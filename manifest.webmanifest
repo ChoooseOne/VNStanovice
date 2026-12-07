@@ -1,0 +1,19 @@
+{
+  "name": "Doplňování nádrže Stanovice",
+  "short_name": "VD Stanovice",
+  "description": "Bilanční model doplňování vodní nádrže Stanovice podle dat z manipulačního řádu a skutečných přítoků a odběrů 2015–2025.",
+  "lang": "cs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E9EEEF",
+  "theme_color": "#1F7A91",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "dilo": {
+    "nazev": "VD Stanovice",
+    "tok": "Lomnický potok",
+    "spravce": "Povodí Ohře, s. p.",
+    "plocha_povodi_km2": 92.1,
+    "qa_m3s": 0.560,
+    "specificky_odtok_l_s_km2": 6.1,
+    "odtokova_vyska_mm": 192,
+    "povoleny_odber_m3_rok": 12614400,
+    "povoleny_odber_l_s": 400,
+    "minimalni_zustatkovy_prutok_l_s": 58,
+    "dispecersky_graf_dimenzovan_na_l_s": 332
+  },
+  "prostory": [
+    {"nazev": "stálé nadržení", "kota_od": 462.00, "kota_do": 483.00, "objem_m3": 1650000, "plocha_ha": 24.63},
+    {"nazev": "zásobní prostor – letní", "kota_od": 483.00, "kota_do": 513.35, "objem_m3": 20164313, "plocha_ha": 117.47},
+    {"nazev": "zásobní prostor – zimní", "kota_od": 483.00, "kota_do": 511.80, "objem_m3": 18376000, "plocha_ha": 110.54},
+    {"nazev": "ochranný ovladatelný – letní", "kota_od": 513.35, "kota_do": 515.30, "objem_m3": 2406000, "plocha_ha": 126.64},
+    {"nazev": "ochranný ovladatelný – zimní", "kota_od": 511.80, "kota_do": 515.30, "objem_m3": 4194000, "plocha_ha": 126.64},
+    {"nazev": "celkový ovladatelný", "kota_od": 464.90, "kota_do": 515.30, "objem_m3": 24220000, "plocha_ha": 126.64},
+    {"nazev": "ochranný neovladatelný", "kota_od": 515.30, "kota_do": 518.00, "objem_m3": 3580000, "plocha_ha": 142.00},
+    {"nazev": "celkový prostor", "kota_od": 462.00, "kota_do": 518.00, "objem_m3": 27800000, "plocha_ha": 142.00}
+  ],
+  "rocni_data": {
+    "poznamka": "Přítok = roční průměrný bilancovaný přítok za hydrologický rok. Odběr = skutečný odběr surové vody pro úpravnu Březová.",
+    "roky": [
+      {"rok": 2015, "pritok_m3s": 0.401, "odber_m3": 6681120},
+      {"rok": 2016, "pritok_m3s": 0.491, "odber_m3": 6888260},
+      {"rok": 2017, "pritok_m3s": 0.388, "odber_m3": 7059370},
+      {"rok": 2018, "pritok_m3s": 0.472, "odber_m3": 6811220},
+      {"rok": 2019, "pritok_m3s": 0.417, "odber_m3": 6590692},
+      {"rok": 2020, "pritok_m3s": 0.358, "odber_m3": 6153880},
+      {"rok": 2021, "pritok_m3s": 0.693, "odber_m3": 6058530},
+      {"rok": 2022, "pritok_m3s": 0.514, "odber_m3": 6370980},
+      {"rok": 2023, "pritok_m3s": 0.388, "odber_m3": 6496040},
+      {"rok": 2024, "pritok_m3s": 0.730, "odber_m3": 6748150},
+      {"rok": 2025, "pritok_m3s": 0.304, "odber_m3": 6949770}
+    ]
+  },
+  "charakteristicke_krivky": {
+    "popis": "Kóta hladiny (m n. m.) a odpovídající objem nádrže (m³).",
+    "body": [
+      [462.000, 0], [463.000, 1100], [464.500, 3250], [464.900, 4425], [466.000, 9900],
+      [467.500, 23200], [469.000, 49000], [470.500, 89100], [472.000, 146000], [473.500, 225000],
+      [475.000, 342000], [476.500, 510375], [478.000, 705000], [479.500, 924375], [481.000, 1185000],
+      [482.500, 1516875], [483.000, 1650000], [484.000, 1900000], [485.500, 2346250], [487.000, 2850000],
+      [488.500, 3429375], [490.000, 4100000], [491.500, 4784375], [493.000, 5550000], [494.500, 6326250],
+      [496.000, 7155000], [497.500, 8049375], [499.000, 9000000], [500.500, 10005000], [502.000, 11100000],
+      [503.500, 12252187], [505.000, 13462500], [506.500, 14743750], [508.000, 16150000], [509.500, 17603125],
+      [511.000, 19150000], [511.800, 20026000], [512.500, 20818750], [513.350, 21814313], [514.000, 22600000],
+      [515.300, 24220000], [515.500, 24470879], [517.000, 26415608], [518.000, 27800000]
+    ]
+  },
+  "ridici_krivky": {
+    "popis": "Měsíční řídící křivky z manipulačního řádu, celkové objemy v m³. Dimenzováno na O = 332 l/s.",
+    "mesice": [
+      {"mesic": "XI",   "zasobni_prostor": 20164313, "zajisteni_odberu_a_mq": 15577520, "odlednovani_toku": 15577520, "optimalizace_mve": 16450000, "vyznamne_poklesy": 6250000},
+      {"mesic": "XII",  "zasobni_prostor": 18376000, "zajisteni_odberu_a_mq": 15204272, "odlednovani_toku": 16204272, "optimalizace_mve": 16850000, "vyznamne_poklesy": 6750000},
+      {"mesic": "I",    "zasobni_prostor": 18376000, "zajisteni_odberu_a_mq": 15273910, "odlednovani_toku": 16273910, "optimalizace_mve": 17350000, "vyznamne_poklesy": 6850000},
+      {"mesic": "II",   "zasobni_prostor": 18376000, "zajisteni_odberu_a_mq": 16637302, "odlednovani_toku": 17637302, "optimalizace_mve": 17850000, "vyznamne_poklesy": 6950000},
+      {"mesic": "III",  "zasobni_prostor": 18376000, "zajisteni_odberu_a_mq": 16951798, "odlednovani_toku": 17951798, "optimalizace_mve": 18550000, "vyznamne_poklesy": 8850000},
+      {"mesic": "IV",   "zasobni_prostor": 18376000, "zajisteni_odberu_a_mq": 17150000, "odlednovani_toku": 17150000, "optimalizace_mve": 18850000, "vyznamne_poklesy": 9550000},
+      {"mesic": "V",    "zasobni_prostor": 20164313, "zajisteni_odberu_a_mq": 17150000, "odlednovani_toku": 17150000, "optimalizace_mve": 18850000, "vyznamne_poklesy": 9350000},
+      {"mesic": "VI",   "zasobni_prostor": 20164313, "zajisteni_odberu_a_mq": 17150000, "odlednovani_toku": 17150000, "optimalizace_mve": 18550000, "vyznamne_poklesy": 8950000},
+      {"mesic": "VII",  "zasobni_prostor": 20164313, "zajisteni_odberu_a_mq": 17150000, "odlednovani_toku": 17150000, "optimalizace_mve": 18150000, "vyznamne_poklesy": 8250000},
+      {"mesic": "VIII", "zasobni_prostor": 20164313, "zajisteni_odberu_a_mq": 16416637, "odlednovani_toku": 16416637, "optimalizace_mve": 17650000, "vyznamne_poklesy": 7450000},
+      {"mesic": "IX",   "zasobni_prostor": 20164313, "zajisteni_odberu_a_mq": 15519373, "odlednovani_toku": 15519373, "optimalizace_mve": 17150000, "vyznamne_poklesy": 6950000},
+      {"mesic": "X",    "zasobni_prostor": 20164313, "zajisteni_odberu_a_mq": 15086509, "odlednovani_toku": 15086509, "optimalizace_mve": 16650000, "vyznamne_poklesy": 6350000}
+    ]
+  },
+  "zdroj": {
+    "organizace": "Povodí Ohře, s. p.",
+    "cislo_jednaci": "POH/42300/2026-2",
+    "datum": "2026-10-13",
+    "pravni_zaklad": "zákon č. 106/1999 Sb., o svobodném přístupu k informacím",
+    "prilohy": ["Stanovice_charakteristiky", "Stanovice_DG_RK"]
+  }
+}

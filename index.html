@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Doplňování nádrže Stanovice</title>
+<meta name="description" content="Bilanční model doplňování vodní nádrže Stanovice na základě dat z manipulačního řádu a skutečných přítoků a odběrů 2015–2025.">
+<meta name="theme-color" content="#1F7A91" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1618" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F7A91'/%3E%3Cpath d='M16 6c4.5 5.2 7 8.9 7 12a7 7 0 0 1-14 0c0-3.1 2.5-6.8 7-12z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+  :root{
+    --ground:#E9EEEF; --surface:#FFFFFF; --surface-2:#F3F6F7;
+    --ink:#16232B; --ink-2:#4A5D66; --ink-3:#7B8D95;
+    --line:#D3DEE1; --line-2:#BECDD2;
+    --voda:#1F7A91; --voda-soft:#8FC3CF;
+    --varovne:#B0752A; --zaporne:#A44338; --kladne:#2E7B5E;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0D1618; --surface:#152125; --surface-2:#1B2A2F;
+      --ink:#DDE8EA; --ink-2:#9DB0B6; --ink-3:#71858C;
+      --line:#26383E; --line-2:#344A51;
+      --voda:#56B6CC; --voda-soft:#2A5A66;
+      --varovne:#D79A46; --zaporne:#D4796D; --kladne:#66BC97;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0D1618; --surface:#152125; --surface-2:#1B2A2F;
+    --ink:#DDE8EA; --ink-2:#9DB0B6; --ink-3:#71858C;
+    --line:#26383E; --line-2:#344A51;
+    --voda:#56B6CC; --voda-soft:#2A5A66;
+    --varovne:#D79A46; --zaporne:#D4796D; --kladne:#66BC97;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  body{background:var(--ground);color:var(--ink);
+    font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.55;
+    -webkit-text-size-adjust:100%}
+  img{max-width:100%}
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px;padding-block:28px 56px;display:flex;flex-direction:column;gap:24px}
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  header h1{font-family:"IBM Plex Serif",Georgia,serif;font-weight:600;
+    font-size:clamp(26px,5vw,38px);line-height:1.15;margin:0 0 8px;text-wrap:balance}
+  .eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--voda);margin:0 0 10px}
+  header p{margin:0;color:var(--ink-2);max-width:64ch}
+  #theme{flex:none;font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;cursor:pointer;
+    background:var(--surface);color:var(--ink-2);border:1px solid var(--line);margin-top:2px}
+  #theme:hover{border-color:var(--line-2);color:var(--ink)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+  .verdict{padding:22px;display:flex;flex-direction:column;gap:4px;border-left:4px solid var(--voda)}
+  .verdict .num{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:clamp(32px,7.5vw,50px);
+    line-height:1.05;font-variant-numeric:tabular-nums}
+  .verdict .num small{font-size:.42em;color:var(--ink-2);margin-left:.4em}
+  .verdict .sub{color:var(--ink-2);font-size:14px}
+  .verdict.neg{border-left-color:var(--zaporne)}
+  .verdict.neg .num{color:var(--zaporne)}
+  h2{font-family:"IBM Plex Serif",Georgia,serif;font-size:19px;margin:0 0 4px;font-weight:600}
+  .lede{color:var(--ink-2);font-size:14px;margin:0 0 16px}
+  section.block{padding:20px}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+  .presets button{font:inherit;font-size:13px;padding:5px 11px;border-radius:99px;cursor:pointer;
+    background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);
+    font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+  .presets button:hover{border-color:var(--line-2);color:var(--ink)}
+  .presets button[aria-pressed="true"]{background:var(--voda);border-color:var(--voda);color:#fff}
+  .presets button.wide{font-family:"IBM Plex Sans",sans-serif}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--voda);outline-offset:2px}
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px 24px}
+  .ctrl label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--ink-2)}
+  .ctrl .val{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;color:var(--ink);font-size:14px}
+  .ctrl input[type=range]{width:100%;accent-color:var(--voda);margin:6px 0 0}
+  .ctrl select{width:100%;margin-top:6px;font:inherit;font-size:14px;padding:6px 8px;border-radius:6px;
+    background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+  .ctrl .hint{font-size:12px;color:var(--ink-3);margin-top:2px}
+  .bilance{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:1px;background:var(--line);
+    border-radius:8px;overflow:hidden;margin-top:6px}
+  .bilance div{background:var(--surface-2);padding:12px 14px}
+  .bilance dt{font-size:12px;color:var(--ink-2);margin:0 0 3px}
+  .bilance dd{margin:0;font-family:"IBM Plex Mono",monospace;font-size:17px;font-variant-numeric:tabular-nums}
+  .chartbox{overflow-x:auto}
+  svg{display:block;width:100%;height:auto;min-width:430px}
+  .tablebox{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{font-size:12px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr.sum td{border-top:2px solid var(--line-2);font-weight:600}
+  td.mono{font-family:"IBM Plex Mono",monospace}
+  .notes{font-size:13px;color:var(--ink-2)}
+  .notes ul{margin:8px 0 0;padding-left:18px}
+  .notes li{margin-bottom:6px}
+  .notes strong{color:var(--ink);font-weight:600}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink-2);margin-top:10px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:16px;height:0;border-top-width:2px;border-top-style:solid;display:inline-block}
+  footer{font-size:12px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:14px}
+  footer a{color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <header>
+      <p class="eyebrow">VD Stanovice · Lomnický potok · data Povodí Ohře</p>
+      <h1>Za jak dlouho se nádrž doplní</h1>
+      <p>Bilanční model postavený na údajích z manipulačního řádu a na skutečných přítocích a odběrech za roky 2015–2025, poskytnutých Povodím Ohře podle zákona 106/1999 Sb.</p>
+    </header>
+    <button id="theme" type="button" aria-label="Přepnout světlý a tmavý režim">Režim</button>
+  </div>
+
+  <div class="card verdict" id="verdict">
+    <div class="num" id="vNum">–</div>
+    <div class="sub" id="vSub">–</div>
+  </div>
+
+  <section class="card block">
+    <h2>Scénář přítoku</h2>
+    <p class="lede">Vyber hydrologický rok, který se má opakovat, nebo nastav přítok ručně.</p>
+    <div class="presets" id="presets"></div>
+    <div class="controls" id="controls"></div>
+  </section>
+
+  <section class="card block">
+    <h2>Roční bilance</h2>
+    <p class="lede">Vše v milionech m³ za rok.</p>
+    <dl class="bilance">
+      <div><dt>Přítok</dt><dd id="bPritok">–</dd></div>
+      <div><dt>Odběr Březová</dt><dd id="bOdber">–</dd></div>
+      <div><dt>Zůstatkový průtok</dt><dd id="bMzp">–</dd></div>
+      <div><dt>Čistá bilance</dt><dd id="bNet">–</dd></div>
+    </dl>
+  </section>
+
+  <section class="card block">
+    <h2>Vývoj objemu</h2>
+    <p class="lede">Od výchozího stavu při konstantním zopakování zvoleného roku.</p>
+    <div class="chartbox"><svg id="chart" viewBox="0 0 680 310" role="img" aria-label="Graf vývoje objemu nádrže"></svg></div>
+  </section>
+
+  <section class="card block">
+    <h2>Kde nádrž stojí podle dispečerského grafu</h2>
+    <p class="lede">Řídící křivky z manipulačního řádu, dimenzované na celkový odběr 332 l/s. Bod označuje stav k 13. 10. 2026.</p>
+    <div class="chartbox"><svg id="dg" viewBox="0 0 680 300" role="img" aria-label="Dispečerský graf nádrže se současným stavem"></svg></div>
+    <div class="legend">
+      <span><i style="border-color:var(--voda)"></i> horní hranice zásobního prostoru</span>
+      <span><i style="border-color:var(--varovne);border-top-style:dashed"></i> řídící křivka pro zajištění odběru a MQ</span>
+      <span><i style="border-color:var(--zaporne);border-top-style:dotted"></i> křivka významných poklesů</span>
+    </div>
+  </section>
+
+  <section class="card block">
+    <h2>Skutečné roky 2015–2025</h2>
+    <p class="lede">Bilance = přítok − odběr − zůstatkový průtok. Nezahrnuje přepady, takže v mokrých letech je přebytek jen teoretický.</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Rok</th><th>Přítok m³/s</th><th>Přítok</th><th>Odběr</th><th>Bilance</th></tr></thead>
+        <tbody id="yearTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card block notes">
+    <h2>Parametry díla a výhrady modelu</h2>
+    <ul>
+      <li><strong>Plocha povodí 92,1 km²</strong>, dlouhodobý průměrný průtok Qa 0,560 m³/s, specifický odtok 6,1 l/s/km², odtoková výška 192 mm za rok.</li>
+      <li><strong>Povolený odběr</strong> pro úpravnu Březová je 12 614 400 m³/rok (průměrně 400 l/s). Skutečnost 2015–2025 je ~210 l/s, tedy 6,6 mil. m³ ročně.</li>
+      <li><strong>Minimální zůstatkový průtok</strong> pod hrází 58 l/s.</li>
+      <li><strong>Objemy prostorů:</strong> stálé nadržení 1,650 mil. m³ (do 483,00 m n. m.), zásobní letní 20,164 mil. m³ (do 513,35 m), zásobní zimní 18,376 mil. m³ (do 511,80 m), celkový objem 27,800 mil. m³ (do 518,00 m).</li>
+      <li>Model je roční a rovnoměrný. Ve skutečnosti se nádrž plní od listopadu do dubna a přes léto klesá, takže doplnění proběhne po zimních sezónách, ne plynule.</li>
+      <li>Bilance nezahrnuje přepady: nad hranou zásobního prostoru voda odteče, takže vypočtený přebytek mokrého roku se do nádrže nevejde celý.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Zdroj dat: Povodí Ohře, s. p., čj. POH/42300/2026-2 ze dne 13. 10. 2026 (odpověď na žádost podle zákona č. 106/1999 Sb.), včetně charakteristických křivek nádrže a řídících křivek z manipulačního řádu VD Stanovice. Model je orientační a nenahrazuje manipulační řád.
+    Zdrojový kód: <a href="https://github.com/ChoooseOne/VNStanovice">github.com/ChoooseOne/VNStanovice</a>.
+  </footer>
+</div>
+
+<script>
+(function(){
+  var t = document.getElementById('theme');
+  try{ var saved = localStorage.getItem('vnst-theme'); if(saved) document.documentElement.setAttribute('data-theme', saved); }catch(e){}
+  t.addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme');
+    if(!cur) cur = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try{ localStorage.setItem('vnst-theme', next); }catch(e){}
+  });
+})();
+
+(function(){
+  const S = 31.5576e6;
+  const CUR = 13.148e6, CUR_MONTH = 11;
+  const LETNI = 21.814313e6, ZIMNI = 20.026e6;
+
+  const YEARS = [
+    {y:2015,q:0.401,o:6681120},{y:2016,q:0.491,o:6888260},{y:2017,q:0.388,o:7059370},
+    {y:2018,q:0.472,o:6811220},{y:2019,q:0.417,o:6590692},{y:2020,q:0.358,o:6153880},
+    {y:2021,q:0.693,o:6058530},{y:2022,q:0.514,o:6370980},{y:2023,q:0.388,o:6496040},
+    {y:2024,q:0.730,o:6748150},{y:2025,q:0.304,o:6949770}
+  ];
+  const AVG_Q = YEARS.reduce((a,b)=>a+b.q,0)/YEARS.length;
+  const AVG_O = YEARS.reduce((a,b)=>a+b.o,0)/YEARS.length;
+
+  const CURVE = [[462,0],[463,1100],[464.5,3250],[464.9,4425],[466,9900],[467.5,23200],[469,49000],
+    [470.5,89100],[472,146000],[473.5,225000],[475,342000],[476.5,510375],[478,705000],[479.5,924375],
+    [481,1185000],[482.5,1516875],[483,1650000],[484,1900000],[485.5,2346250],[487,2850000],
+    [488.5,3429375],[490,4100000],[491.5,4784375],[493,5550000],[494.5,6326250],[496,7155000],
+    [497.5,8049375],[499,9000000],[500.5,10005000],[502,11100000],[503.5,12252187],[505,13462500],
+    [506.5,14743750],[508,16150000],[509.5,17603125],[511,19150000],[511.8,20026000],[512.5,20818750],
+    [513.35,21814313],[514,22600000],[515.3,24220000],[517,26415608],[518,27800000]];
+
+  const DG = [
+    ['XI',21814313,15577520,6250000],['XII',20026000,15204272,6750000],['I',20026000,15273910,6850000],
+    ['II',20026000,16637302,6950000],['III',20026000,16951798,8850000],['IV',20026000,17150000,9550000],
+    ['V',21814313,17150000,9350000],['VI',21814313,17150000,8950000],['VII',21814313,17150000,8250000],
+    ['VIII',21814313,16416637,7450000],['IX',21814313,15519373,6950000],['X',21814313,15086509,6350000]
+  ];
+
+  const P = [
+    {id:'q',    label:'Přítok',            min:0.25, max:0.85, step:0.005, val:AVG_Q, unit:' m³/s', hint:'dlouhodobé Qa je 0,560 m³/s'},
+    {id:'odber',label:'Odběr pro úpravnu', min:120,  max:400,  step:5,     val:210,   unit:' l/s',  hint:'skutečnost 2015–2025: ~210 l/s, povolení 400 l/s'},
+    {id:'mzp',  label:'Zůstatkový průtok', min:0,    max:120,  step:1,     val:58,    unit:' l/s',  hint:'předepsaných 58 l/s'},
+    {id:'start',label:'Výchozí objem',     min:5,    max:21.8, step:0.1,   val:13.1,  unit:' mil. m³', hint:'13,15 mil. m³ při kótě 504,61 m (13. 10. 2026)'}
+  ];
+  const fmt = (x,d=1) => x.toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const dec = p => p.step<1 ? (p.step<0.01 ? 3 : 1) : 0;
+
+  function kota(v){
+    if(v<=0) return 462;
+    for(let i=1;i<CURVE.length;i++){
+      if(v<=CURVE[i][1]){
+        const [h0,v0]=CURVE[i-1], [h1,v1]=CURVE[i];
+        return h0 + (h1-h0)*(v-v0)/(v1-v0);
+      }
+    }
+    return 518;
+  }
+
+  const controls = document.getElementById('controls');
+  P.forEach(p=>{
+    const d = document.createElement('div');
+    d.className='ctrl';
+    d.innerHTML = '<label for="'+p.id+'"><span>'+p.label+'</span><span class="val" id="out-'+p.id+'">'+
+      fmt(p.val,dec(p))+p.unit+'</span></label>'+
+      '<input type="range" id="'+p.id+'" min="'+p.min+'" max="'+p.max+'" step="'+p.step+'" value="'+p.val+'">'+
+      '<div class="hint">'+p.hint+'</div>';
+    controls.appendChild(d);
+    d.querySelector('input').addEventListener('input',()=>{
+      document.getElementById('out-'+p.id).textContent = fmt(parseFloat(d.querySelector('input').value),dec(p))+p.unit;
+      render();
+    });
+  });
+  const cilDiv = document.createElement('div');
+  cilDiv.className='ctrl';
+  cilDiv.innerHTML = '<label for="cil"><span>Cílová hladina</span></label>'+
+    '<select id="cil">'+
+    '<option value="'+LETNI+'">letní zásobní — 513,35 m — 21,81 mil. m³</option>'+
+    '<option value="'+ZIMNI+'">zimní zásobní — 511,80 m — 20,03 mil. m³</option>'+
+    '<option value="15086509">řídící křivka (říjen) — 506,88 m — 15,09 mil. m³</option>'+
+    '</select><div class="hint">meze podle manipulačního řádu</div>';
+  controls.appendChild(cilDiv);
+  cilDiv.querySelector('select').addEventListener('change',render);
+
+  const presets = document.getElementById('presets');
+  YEARS.forEach(yr=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=yr.y;
+    b.dataset.q=yr.q; b.dataset.o=(yr.o/S*1000).toFixed(0);
+    b.addEventListener('click',()=>{set('q',yr.q);set('odber',Math.round(yr.o/S*1000));render();});
+    presets.appendChild(b);
+  });
+  [['průměr 2015–2025',AVG_Q,Math.round(AVG_O/S*1000)],['dlouhodobé Qa',0.560,210]].forEach(([n,q,o])=>{
+    const b=document.createElement('button'); b.type='button'; b.className='wide'; b.textContent=n;
+    b.dataset.q=q; b.dataset.o=o;
+    b.addEventListener('click',()=>{set('q',q);set('odber',o);render();});
+    presets.appendChild(b);
+  });
+
+  function g(id){return parseFloat(document.getElementById(id).value)}
+  function set(id,v){
+    const el=document.getElementById(id); el.value=v;
+    const p=P.find(x=>x.id===id);
+    document.getElementById('out-'+id).textContent=fmt(parseFloat(el.value),dec(p))+p.unit;
+  }
+
+  function model(){
+    const pritok=g('q')*S, odber=g('odber')*S/1000, mzp=g('mzp')*S/1000;
+    const net=pritok-odber-mzp;
+    const cil=parseFloat(document.getElementById('cil').value);
+    const start=g('start')*1e6;
+    const deficit=cil-start;
+    return {pritok,odber,mzp,net,cil,start,deficit,roky:net>0?deficit/net:null};
+  }
+
+  function render(){
+    const m=model();
+    document.getElementById('bPritok').textContent='+'+fmt(m.pritok/1e6,2);
+    document.getElementById('bOdber').textContent='−'+fmt(m.odber/1e6,2);
+    document.getElementById('bMzp').textContent='−'+fmt(m.mzp/1e6,2);
+    const ne=document.getElementById('bNet');
+    ne.textContent=(m.net>=0?'+':'−')+fmt(Math.abs(m.net)/1e6,2);
+    ne.style.color=m.net>=0?'var(--kladne)':'var(--zaporne)';
+
+    const v=document.getElementById('verdict'), num=document.getElementById('vNum'), sub=document.getElementById('vSub');
+    if(m.deficit<=0){
+      v.className='card verdict'; num.textContent='Naplněno';
+      sub.textContent='Výchozí objem už zvolené hladiny dosahuje.';
+    } else if(m.roky===null){
+      v.className='card verdict neg'; num.textContent='Nikdy';
+      sub.textContent='Odběr a zůstatkový průtok převyšují přítok o '+fmt(Math.abs(m.net)/1e6,2)+' mil. m³ ročně — hladina dál klesá.';
+    } else {
+      v.className='card verdict';
+      const mes=m.roky*12;
+      num.innerHTML = mes<18 ? fmt(mes,0)+' <small>měsíců</small>' : fmt(m.roky,1)+' <small>roku / let</small>';
+      const d=new Date(2026,9,13); d.setMonth(d.getMonth()+Math.round(mes));
+      const mn=['ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'];
+      sub.textContent='Chybí '+fmt(m.deficit/1e6,2)+' mil. m³, přibývá '+fmt(m.net/1e6,2)+
+        ' mil. m³ ročně — naplněno kolem '+mn[d.getMonth()]+' '+d.getFullYear()+' na kótě '+fmt(kota(m.cil),2)+' m n. m.';
+    }
+
+    presets.querySelectorAll('button').forEach(b=>{
+      b.setAttribute('aria-pressed', (Math.abs(parseFloat(b.dataset.q)-g('q'))<0.003 &&
+        Math.abs(parseFloat(b.dataset.o)-g('odber'))<3) ? 'true':'false');
+    });
+
+    drawChart(m); drawDG(); drawYears();
+  }
+
+  function drawChart(m){
+    const W=680,H=310,L=56,R=16,T=20,B=38, iw=W-L-R, ih=H-T-B, max=24.22e6;
+    let span=12;
+    if(m.roky) span=Math.min(30,Math.max(4,Math.ceil(m.roky*1.5)));
+    const x=t=>L+iw*t/span, y=v=>T+ih*(1-v/max);
+    let s='';
+    for(let vv=0;vv<=24e6;vv+=4e6){
+      s+='<line x1="'+L+'" y1="'+y(vv)+'" x2="'+(W-R)+'" y2="'+y(vv)+'" stroke="var(--line)" stroke-width="1"/>'+
+         '<text x="'+(L-8)+'" y="'+(y(vv)+4)+'" text-anchor="end" fill="var(--ink-3)" font-size="11" font-family="IBM Plex Mono,monospace">'+(vv/1e6)+'</text>';
+    }
+    const stepT=span<=6?1:(span<=14?2:5);
+    for(let t=0;t<=span;t+=stepT){
+      s+='<text x="'+x(t)+'" y="'+(H-12)+'" text-anchor="middle" fill="var(--ink-3)" font-size="11" font-family="IBM Plex Mono,monospace">'+(2026+t)+'</text>';
+    }
+    s+='<line x1="'+L+'" y1="'+y(m.cil)+'" x2="'+(W-R)+'" y2="'+y(m.cil)+'" stroke="var(--voda)" stroke-width="1.5" stroke-dasharray="5 4"/>'+
+       '<text x="'+(W-R)+'" y="'+(y(m.cil)-7)+'" text-anchor="end" fill="var(--voda)" font-size="11">cíl '+fmt(m.cil/1e6,2)+' mil. m³</text>';
+    const pts=[];
+    for(let t=0;t<=span;t+=0.1){
+      pts.push(x(t)+','+y(Math.max(0,Math.min(m.cil,m.start+m.net*t))));
+    }
+    const col=m.net>=0?'var(--voda)':'var(--zaporne)';
+    s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round"/>';
+    s+='<circle cx="'+x(0)+'" cy="'+y(m.start)+'" r="4" fill="'+col+'"/>';
+    s+='<text x="'+L+'" y="'+(T-5)+'" fill="var(--ink-3)" font-size="11">objem, mil. m³</text>';
+    document.getElementById('chart').innerHTML=s;
+  }
+
+  function drawDG(){
+    const W=680,H=300,L=56,R=16,T=20,B=38, iw=W-L-R, ih=H-T-B, max=23e6;
+    const x=i=>L+iw*i/(DG.length-1), y=v=>T+ih*(1-v/max);
+    let s='';
+    for(let vv=0;vv<=22e6;vv+=4e6){
+      s+='<line x1="'+L+'" y1="'+y(vv)+'" x2="'+(W-R)+'" y2="'+y(vv)+'" stroke="var(--line)" stroke-width="1"/>'+
+         '<text x="'+(L-8)+'" y="'+(y(vv)+4)+'" text-anchor="end" fill="var(--ink-3)" font-size="11" font-family="IBM Plex Mono,monospace">'+(vv/1e6)+'</text>';
+    }
+    DG.forEach((d,i)=>{
+      s+='<text x="'+x(i)+'" y="'+(H-12)+'" text-anchor="middle" fill="var(--ink-3)" font-size="11" font-family="IBM Plex Mono,monospace">'+d[0]+'</text>';
+    });
+    [[1,'var(--voda)','none',2],[2,'var(--varovne)','6 4',2],[3,'var(--zaporne)','2 3',2]].forEach(([idx,color,dash,wd])=>{
+      const pts=DG.map((d,i)=>x(i)+','+y(d[idx])).join(' ');
+      s+='<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="'+wd+'" stroke-dasharray="'+dash+'" stroke-linejoin="round"/>';
+    });
+    const cx=x(CUR_MONTH), cy=y(CUR);
+    s+='<line x1="'+cx+'" y1="'+T+'" x2="'+cx+'" y2="'+(T+ih)+'" stroke="var(--line-2)" stroke-width="1"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="var(--ink)"/>';
+    s+='<text x="'+(cx-10)+'" y="'+(cy+4)+'" text-anchor="end" fill="var(--ink)" font-size="12" font-family="IBM Plex Mono,monospace">13,15</text>';
+    s+='<text x="'+L+'" y="'+(T-5)+'" fill="var(--ink-3)" font-size="11">celkový objem, mil. m³</text>';
+    document.getElementById('dg').innerHTML=s;
+  }
+
+  function drawYears(){
+    const mzp=g('mzp')*S/1000;
+    const rows=YEARS.map(yr=>{
+      const p=yr.q*S, b=p-yr.o-mzp;
+      return '<tr><td>'+yr.y+'</td><td class="mono">'+fmt(yr.q,3)+'</td><td class="mono">'+fmt(p/1e6,2)+
+        '</td><td class="mono">'+fmt(yr.o/1e6,2)+'</td><td class="mono" style="color:'+
+        (b>=0?'var(--kladne)':'var(--zaporne)')+'">'+(b>=0?'+':'−')+fmt(Math.abs(b)/1e6,2)+'</td></tr>';
+    });
+    const bp=AVG_Q*S-AVG_O-mzp;
+    rows.push('<tr class="sum"><td>průměr</td><td class="mono">'+fmt(AVG_Q,3)+'</td><td class="mono">'+
+      fmt(AVG_Q*S/1e6,2)+'</td><td class="mono">'+fmt(AVG_O/1e6,2)+'</td><td class="mono" style="color:var(--kladne)">+'+
+      fmt(bp/1e6,2)+'</td></tr>');
+    document.getElementById('yearTable').innerHTML=rows.join('');
+  }
+
+  set('q',AVG_Q);
+  render();
+})();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
